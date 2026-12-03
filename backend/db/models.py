@@ -76,6 +76,9 @@ class Subscription(Base):
     bundle: Mapped[str | None] = mapped_column(String(64), nullable=True)
     gateway: Mapped[str] = mapped_column(String(32), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="active", server_default="active")
+    # Stripe linkage (migration 002). checkout session id makes webhook retries idempotent.
+    stripe_checkout_session_id: Mapped[str | None] = mapped_column(String(255), nullable=True, unique=True)
+    stripe_subscription_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(),
     )

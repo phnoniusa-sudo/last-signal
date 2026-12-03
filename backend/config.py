@@ -22,6 +22,10 @@ class Settings:
     rate_window_seconds: int = 60
     database_url: str = DEFAULT_SQLITE_URL
     jwt_secret_ephemeral: bool = False
+    stripe_secret_key: str = ""
+    stripe_webhook_secret: str = ""
+    public_base_url: str = "https://last-signal.fly.dev"
+    checkout_rate_limit: int = 20     # checkout starts per window per client IP
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -40,4 +44,9 @@ class Settings:
         if not url:
             url = DEFAULT_SQLITE_URL
             log.warning("DATABASE_URL is not set; using SQLite at /tmp/lastsignal.db")
-        return cls(jwt_secret=secret, database_url=url, jwt_secret_ephemeral=ephemeral)
+        return cls(
+            jwt_secret=secret, database_url=url, jwt_secret_ephemeral=ephemeral,
+            stripe_secret_key=(os.environ.get("STRIPE_SECRET_KEY") or "").strip(),
+            stripe_webhook_secret=(os.environ.get("STRIPE_WEBHOOK_SECRET") or "").strip(),
+            public_base_url=(os.environ.get("PUBLIC_BASE_URL") or "https://last-signal.fly.dev").strip().rstrip("/"),
+        )

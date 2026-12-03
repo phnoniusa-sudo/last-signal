@@ -5,5 +5,6 @@ uvicorn[standard]==0.55.0
 sqlalchemy==2.1.9
 alembic==1.20.1
 psycopg2-binary==2.9.13
+stripe==17.1.0
 PyJWT==2.15.1
 pydantic==2.14.4

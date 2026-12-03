@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse
 from backend.config import Settings
 from backend.db.session import make_session_factory
 from backend.ratelimit import RateLimiter
+from backend.stripe_api import router as stripe_router
 from backend.subscriptions_api import router as subscriptions_router
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -46,6 +47,7 @@ def create_app(settings: Settings | None = None, session_factory=None, limiter: 
     app.state.session_factory = session_factory
     app.state.limiter = limiter
     app.include_router(subscriptions_router)
+    app.include_router(stripe_router)
 
     @app.middleware("http")
     async def ip_rate_limit(request: Request, call_next):
