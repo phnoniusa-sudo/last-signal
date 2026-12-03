@@ -12,9 +12,10 @@ import time
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from backend.config import Settings
+from backend.landing import render_landing
 from backend.db.session import make_session_factory
 from backend.ratelimit import RateLimiter
 from backend.stripe_api import router as stripe_router
@@ -62,9 +63,9 @@ def create_app(settings: Settings | None = None, session_factory=None, limiter: 
     def health():
         return {"status": "ok"}
 
-    @app.get("/")
+    @app.get("/", response_class=HTMLResponse, summary="LastSignal landing page")
     def root():
-        return {"status": "ok", "docs": "/docs", "pricing": "/v1/pricing"}
+        return HTMLResponse(render_landing())
 
     return app
 

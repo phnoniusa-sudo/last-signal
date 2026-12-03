@@ -7,7 +7,7 @@ pip install -r requirements.txt
 uvicorn main:app --host 127.0.0.1 --port 8080
 ```
 
-`GET /v1/pricing` and `POST /v1/pricing/quote` are public. Subscription routes
+`GET /` serves the public landing page. `GET /v1/pricing` and `POST /v1/pricing/quote` are public. Subscription routes
 require a Bearer JWT (`admin`, `customer`, or `read_only`). There is no public
 registration or token-minting endpoint.
 
