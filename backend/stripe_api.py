@@ -102,7 +102,7 @@ def create_checkout(body: CheckoutRequest, request: Request):
             mode="subscription",
             line_items=[{"price": price.id, "quantity": 1}],
             success_url=f"{s.public_base_url}/v1/checkout/success?session_id={{CHECKOUT_SESSION_ID}}",
-            cancel_url=f"{s.public_base_url}/v1/pricing",
+            cancel_url=f"{s.public_base_url}/",
             metadata=item["metadata"],
             subscription_data={"metadata": item["metadata"]},
             api_key=s.stripe_secret_key,
