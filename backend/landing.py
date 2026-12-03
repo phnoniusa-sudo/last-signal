@@ -44,9 +44,70 @@ BUNDLE_LABELS = {
 }
 TIER_LABELS = {"base": "Base", "pro": "Pro", "enterprise": "Enterprise"}
 
+HERO_SENTENCE = (
+    "LastSignal provides security and governance work for AI systems, "
+    "for small and mid-size businesses, on demand."
+)
+
+FEATURES = [
+    {
+        "name": "Red Teaming",
+        "tag": "Defensive security review",
+        "bullets": [
+            "A defensive review of the code, configs, API specs, dependency lists and architecture notes you upload.",
+            "An attack surface map, injection and authentication checks, and a prioritised report.",
+            "Checks mapped to the OWASP Top 10.",
+            "Not a penetration test; no traffic is sent to your systems.",
+        ],
+    },
+    {
+        "name": "AI Governance",
+        "tag": "Governance reports",
+        "bullets": [
+            "Structured AI governance reports with findings ranked by severity.",
+            "Mapping to frameworks such as NIST AI RMF, ISO/IEC 42001 and the EU AI Act.",
+            "Delivered as a draft for human review. Informational, not legal advice.",
+            "Detection is included in every tier.",
+        ],
+    },
+    {
+        "name": "Detection",
+        "tag": "Included with AI Governance",
+        "bullets": [
+            "Included with every AI Governance subscription, at every tier.",
+            "Not sold as a standalone module.",
+            "Comes with AI Governance whether you buy that module on its own or in a bundle that includes it.",
+        ],
+    },
+    {
+        "name": "AI Cybersecurity",
+        "tag": "Security for AI systems",
+        "bullets": [
+            "Security coverage for the AI systems you build and run.",
+            "Risk review, hardening guidance and ongoing checks.",
+            "Scope grows with the tier you choose.",
+        ],
+    },
+]
+
+FRAMEWORKS = [
+    ("Mapped to", "NIST AI RMF"),
+    ("Mapped to", "ISO/IEC 42001"),
+    ("Mapped to", "MITRE ATLAS"),
+    ("Mapped to", "OWASP Top 10 for LLM Applications"),
+    ("Aligned with", "the EU AI Act"),
+    ("Aligned with", "U.S. state privacy laws"),
+]
+
+TRUST_BADGES = [
+    "Payments by Stripe",
+    "Encrypted in transit (HTTPS)",
+    "No card data stored by us",
+]
+
 
 def usd(value) -> str:
-    """Format a catalog Decimal as a dollar amount, e.g. $1,050."""
+    """Format a catalog Decimal as a dollar amount."""
     if value == int(value):
         return f"${int(value):,}"
     return f"${value:,.2f}"
@@ -65,6 +126,55 @@ def bundle_includes(name: str) -> str:
 
 def _esc(s: str) -> str:
     return html.escape(s, quote=True)
+
+
+def _faq_items() -> list[tuple[str, str]]:
+    core, plus, stack = (BUNDLE_PRICES_USD[b] for b in ("security_core", "compliance_plus", "full_stack"))
+    core_list, plus_list, stack_list = (bundle_list_price(b) for b in ("security_core", "compliance_plus", "full_stack"))
+    return [
+        (
+            "What is a module?",
+            "LastSignal is sold as three monthly modules: Red Teaming, AI Governance and "
+            "AI Cybersecurity. You can subscribe to a module on its own, or as part of a bundle.",
+        ),
+        (
+            "What are the tiers?",
+            "Each module is offered in three tiers: Base, Pro and Enterprise. Every plan is "
+            "billed monthly. Current prices for each tier are listed in the pricing section.",
+        ),
+        (
+            "What are bundles, and how do discounts work?",
+            "A bundle covers its member modules at the Base tier, often for less than buying "
+            f"those modules separately. Security Core includes Red Teaming and AI Cybersecurity "
+            f"at Base for {usd(core)} a month (list {usd(core_list)}). Compliance Plus is "
+            f"AI Governance at Base for {usd(plus)} a month"
+            + (f" (list {usd(plus_list)})" if plus_list > plus else "")
+            + ", with no bundle discount because it is a single module. Full Stack includes all "
+            f"three modules at Base for {usd(stack)} a month (list {usd(stack_list)}). An upgrade "
+            "inside a bundle charges only the tier price difference.",
+        ),
+        (
+            "Is Detection included?",
+            "Yes. Detection is included with AI Governance at every tier, and it is not sold "
+            "separately. Bundles that include AI Governance (Compliance Plus and Full Stack) "
+            "include Detection as well.",
+        ),
+        (
+            "How do I pay?",
+            "You pay by card through Stripe Checkout. We don't see or store card numbers.",
+        ),
+        (
+            "How does monthly billing and cancellation work?",
+            "Subscriptions are billed monthly. This site does not yet include a self-serve "
+            "cancel button. Contact us to cancel and we will stop the subscription.",
+        ),
+        (
+            "What happens after I purchase?",
+            "After you complete checkout you are taken to a confirmation page that shows the "
+            "plan you purchased. Your subscription is recorded and becomes active shortly, and "
+            "a receipt is sent to the email you use at checkout.",
+        ),
+    ]
 
 
 def render_landing() -> str:
@@ -122,6 +232,39 @@ def render_landing() -> str:
             "</article>"
         )
 
+    feature_cards = []
+    for feat in FEATURES:
+        items = "".join(f"<li>{_esc(b)}</li>" for b in feat["bullets"])
+        feature_cards.append(
+            "<article class='card feature'>"
+            f"<h3>{_esc(feat['name'])}</h3>"
+            f"<div class='tag'>{_esc(feat['tag'])}</div>"
+            f"<ul>{items}</ul>"
+            "</article>"
+        )
+
+    framework_chips = "".join(
+        "<li>"
+        f"<span class='chip-label'>{_esc(kind)}</span> {_esc(name)}"
+        "</li>"
+        for kind, name in FRAMEWORKS
+    )
+    badges = "".join(f"<li>{_esc(b)}</li>" for b in TRUST_BADGES)
+    faq_html = "".join(
+        f"<details><summary>{_esc(q)}</summary><p>{_esc(a)}</p></details>"
+        for q, a in _faq_items()
+    )
+
+    mark = (
+        "<svg class='mark' viewBox='0 0 32 32' width='28' height='28' aria-hidden='true'>"
+        "<circle cx='8' cy='16' r='3' fill='currentColor'/>"
+        "<path d='M14 10a8.5 8.5 0 0 1 0 12' fill='none' stroke='currentColor' "
+        "stroke-width='2' stroke-linecap='round'/>"
+        "<path d='M19 6a13 13 0 0 1 0 20' fill='none' stroke='currentColor' "
+        "stroke-width='2' stroke-linecap='round'/>"
+        "</svg>"
+    )
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -130,24 +273,43 @@ def render_landing() -> str:
   <title>LastSignal</title>
   <style>
     :root {{ --bg:#0A0B0D; --panel:#111316; --line:#1F2328; --text:#E6E8EA;
-             --muted:#9AA3AB; --teal:#14B8A6; --err:#F87171; }}
+             --muted:#9AA3AB; --teal:#14B8A6; --err:#F87171; --nav-h:3.6rem; }}
     * {{ box-sizing: border-box; }}
-    body {{ margin:0; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
-            background:var(--bg); color:var(--text); line-height:1.5; }}
-    main {{ max-width:1080px; margin:0 auto; padding:2rem 1.25rem 4rem; }}
-    h1 {{ font-size:2rem; letter-spacing:-0.02em; margin:0 0 0.75rem; max-width:22ch; }}
+    html {{ scroll-behavior: smooth; }}
+    body {{ margin:0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background:var(--bg); color:var(--text); line-height:1.55; }}
+    a {{ color:var(--teal); }}
+    .nav {{ position:sticky; top:0; z-index:20; background:rgba(10,11,13,0.92);
+            border-bottom:1px solid var(--line); backdrop-filter:blur(8px); }}
+    .nav-inner {{ max-width:1080px; margin:0 auto; min-height:var(--nav-h);
+                  padding:0.65rem 1.25rem; display:flex; flex-wrap:wrap; gap:0.75rem 1.25rem;
+                  align-items:center; justify-content:space-between; }}
+    .wordmark {{ display:flex; align-items:center; gap:0.55rem; color:var(--text);
+                 text-decoration:none; font-weight:700; letter-spacing:-0.02em; }}
+    .wordmark .mark {{ color:var(--teal); flex:0 0 auto; }}
+    .nav-links {{ display:flex; flex-wrap:wrap; gap:0.35rem 1.1rem; }}
+    .nav-links a {{ color:var(--muted); text-decoration:none; font-size:0.95rem; font-weight:500; }}
+    .nav-links a:hover, .wordmark:hover {{ color:var(--teal); }}
+    main {{ max-width:1080px; margin:0 auto; padding:1.5rem 1.25rem 4rem; }}
+    section {{ padding-top:2rem; scroll-margin-top:calc(var(--nav-h) + 0.75rem); }}
+    h1 {{ font-size:2rem; letter-spacing:-0.02em; margin:0 0 1rem; max-width:22ch; line-height:1.15; }}
     h2 {{ font-size:1.35rem; margin:0 0 0.35rem; }}
     .lead, .sub {{ color:var(--muted); max-width:56ch; }}
-    .lead {{ margin:0 0 2.25rem; }}
+    .lead {{ margin:0 0 1.5rem; font-size:1.05rem; }}
     .sub {{ margin:0 0 1.1rem; }}
     .eyebrow {{ color:var(--teal); font-size:0.78rem; font-weight:600;
                 text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.3rem; }}
-    section {{ padding-top:1.75rem; }}
+    .hero {{ padding:2rem 0 1rem; }}
+    .cta {{ display:inline-block; background:var(--teal); color:#04110F; font-weight:600;
+            padding:0.75rem 1.25rem; border-radius:10px; text-decoration:none; }}
+    .cta:hover {{ filter:brightness(1.08); }}
     .grid {{ display:grid; grid-template-columns:1fr; gap:0.9rem; }}
     .card {{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:1.15rem; }}
     .card h3 {{ margin:0 0 0.15rem; font-size:1.1rem; }}
     .tag {{ color:var(--teal); font-size:0.8rem; font-weight:600; margin-bottom:0.55rem; }}
     .card p {{ color:var(--muted); margin:0 0 0.7rem; font-size:0.95rem; }}
+    .card ul {{ margin:0.35rem 0 0; padding:0 0 0 1.1rem; color:var(--muted); font-size:0.93rem; }}
+    .card li {{ margin:0.3rem 0; }}
     .tier {{ display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem 0.75rem;
              padding:0.55rem 0; border-top:1px solid var(--line); color:var(--muted); }}
     .tier-name {{ flex:1 1 6rem; color:var(--text); font-weight:600; }}
@@ -163,30 +325,79 @@ def render_landing() -> str:
     .js-buy:hover {{ filter:brightness(1.08); }}
     .js-buy:disabled {{ opacity:0.55; cursor:wait; }}
     .card.bundle .js-buy {{ margin-top:0.2rem; }}
+    .js-buy:focus-visible, .cta:focus-visible, .nav a:focus-visible, summary:focus-visible {{
+      outline:2px solid var(--teal); outline-offset:3px; }}
+    .bundles-head {{ margin-top:2rem; }}
+    .trust-frameworks, .trust-badges {{ list-style:none; margin:0; padding:0;
+      display:flex; flex-wrap:wrap; gap:0.55rem; }}
+    .trust-frameworks {{ margin-bottom:1rem; }}
+    .trust-frameworks li, .trust-badges li {{
+      background:var(--panel); border:1px solid var(--line); border-radius:999px;
+      padding:0.4rem 0.8rem; font-size:0.88rem; color:var(--text); }}
+    .chip-label {{ color:var(--teal); font-weight:600; margin-right:0.2rem; }}
+    .trust-badges li {{ border-color:var(--teal); color:var(--teal); font-weight:600; }}
+    details {{ background:var(--panel); border:1px solid var(--line); border-radius:12px;
+               padding:0.85rem 1rem; margin:0 0 0.55rem; }}
+    summary {{ cursor:pointer; font-weight:600; }}
+    details p {{ color:var(--muted); margin:0.7rem 0 0; font-size:0.95rem; }}
     footer {{ margin-top:3rem; padding-top:1.5rem; border-top:1px solid var(--line);
               color:var(--muted); font-size:0.88rem; text-align:center; }}
     @media (min-width:800px) {{
       h1 {{ font-size:2.7rem; }}
-      .grid {{ grid-template-columns:repeat(3, 1fr); }}
+      .hero {{ padding:3rem 0 1.25rem; }}
+      .grid.three, .grid.pricing {{ grid-template-columns:repeat(3, 1fr); }}
+      .grid.features {{ grid-template-columns:repeat(2, 1fr); }}
     }}
+    @media (min-width:1100px) {{
+      .grid.features {{ grid-template-columns:repeat(4, 1fr); }}
+    }}
+    @media (prefers-reduced-motion: reduce) {{ html {{ scroll-behavior:auto; }} }}
   </style>
 </head>
 <body>
-  <main>
-    <h1>Security and governance work, on demand.</h1>
-    <p class="lead">LastSignal offers red teaming, AI governance and AI cybersecurity as monthly
-      modules, each in three tiers, with bundles for the common combinations.</p>
-    <section id="modules">
-      <div class="eyebrow">Modules</div>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="wordmark" href="#top">{mark}<span>LastSignal</span></a>
+      <nav class="nav-links" aria-label="Page">
+        <a href="#pricing">Pricing</a>
+        <a href="#features">Features</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">{_esc(HERO_SENTENCE)}</h1>
+      <a class="cta" href="#pricing">See pricing</a>
+    </section>
+    <section id="features">
+      <div class="eyebrow">Features</div>
+      <h2>Four domains, one place to start</h2>
+      <p class="sub">Red Teaming, AI Governance, Detection and AI Cybersecurity. Detection is included with AI Governance.</p>
+      <div class="grid features">{''.join(feature_cards)}</div>
+    </section>
+    <section id="trust">
+      <div class="eyebrow">Standards</div>
+      <h2>Mapped to widely used frameworks</h2>
+      <p class="sub">Our work is mapped to or aligned with these frameworks and standards. These are not certifications or audits.</p>
+      <ul class="trust-frameworks">{framework_chips}</ul>
+      <ul class="trust-badges">{badges}</ul>
+    </section>
+    <section id="pricing">
+      <div class="eyebrow">Pricing</div>
       <h2>Three modules, three tiers each</h2>
       <p class="sub">Pick a module and the tier that fits. Every module is billed monthly.</p>
-      <div class="grid">{''.join(module_cards)}</div>
+      <div class="grid three pricing">{''.join(module_cards)}</div>
+      <div class="bundles-head">
+        <h2>Bundles</h2>
+        <p class="sub">A bundle covers its modules at the Base tier for less than buying them one by one.</p>
+      </div>
+      <div class="grid three pricing">{''.join(bundle_cards)}</div>
     </section>
-    <section id="bundles">
-      <div class="eyebrow">Bundles</div>
-      <h2>Bundles</h2>
-      <p class="sub">A bundle covers its modules at the Base tier for less than buying them one by one.</p>
-      <div class="grid">{''.join(bundle_cards)}</div>
+    <section id="faq">
+      <div class="eyebrow">FAQ</div>
+      <h2>Common questions</h2>
+      {faq_html}
     </section>
     <footer>getlastsignal.com · Outputs are informational and are not legal advice.</footer>
   </main>
