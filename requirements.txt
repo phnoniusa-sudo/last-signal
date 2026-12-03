@@ -1,0 +1,9 @@
+# Pinned to the versions exercised in the LastSignal test suite (2026-12-02),
+# plus psycopg2-binary (requested for the public API image).
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+sqlalchemy==2.1.9
+alembic==1.20.1
+psycopg2-binary==2.9.13
+PyJWT==2.15.1
+pydantic==2.14.4
